@@ -1,0 +1,37 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function hasRole(role) {
+      return isAuthenticated() && request.auth.token.role == role;
+    }
+
+    match /crowd_data/{document=**} {
+      // Any authenticated user can read crowd data
+      allow read: if isAuthenticated();
+      // Only operators or admins can write
+      allow write: if hasRole('admin') || hasRole('operator');
+    }
+
+    match /emergencies/{document=**} {
+      allow read: if isAuthenticated();
+      // Only admins can trigger emergencies
+      allow write: if hasRole('admin');
+    }
+
+    match /audit_logs/{document=**} {
+      allow read: if hasRole('admin') || hasRole('security');
+      // Append only, no updates or deletes
+      allow create: if isAuthenticated();
+      allow update, delete: if false;
+    }
+    
+    match /user_consents/{userId} {
+      allow read, write: if request.auth.uid == userId;
+    }
+  }
+}
