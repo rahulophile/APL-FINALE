@@ -1,5 +1,13 @@
 import { useState } from 'react';
 
+function getApiUrl(): string {
+  if (process.env.NEXT_PUBLIC_API_URL && process.env.NEXT_PUBLIC_API_URL !== '') {
+    return process.env.NEXT_PUBLIC_API_URL;
+  }
+  // Fallback to localhost for development
+  return 'http://localhost:8080/api';
+}
+
 export function useAgents() {
   const [loading, setLoading] = useState(false);
   const [response, setResponse] = useState("");
@@ -8,7 +16,7 @@ export function useAgents() {
     setLoading(true);
     setResponse("");
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080/api'}/agents/command`, {
+      const res = await fetch(`${getApiUrl()}/agents/command`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
